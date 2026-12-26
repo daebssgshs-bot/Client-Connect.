@@ -51,3 +51,16 @@ class CoreTests(APITestCase):
         url = f"/api/appointments/{self.book().data['id']}/status"
         self.assertEqual(self.post(self.client_user, url, {"status": "confirmed"}).status_code, 403)
         self.assertEqual(self.post(self.ua, url, {"status": "confirmed"}).status_code, 200)
+
+    def test_web_app_is_served(self):
+        for path, kind in [("/", "text/html"), ("/app.js", "text/javascript"), ("/styles.css", "text/css")]:
+            r = self.client.get(path)
+            self.assertEqual(r.status_code, 200)
+            self.assertIn(kind, r["Content-Type"])
+
+    def test_me_and_appointment_names(self):
+        self.book()
+        self.client.force_authenticate(self.ua)
+        self.assertEqual(self.client.get("/api/me").data["memberships"][0]["role"], "owner")
+        row = self.client.get(f"/api/businesses/{self.a.id}/appointments").data[0]
+        self.assertEqual((row["client_name"], row["service_name"], row["staff_name"]), ("ama", "Cut", "a"))
