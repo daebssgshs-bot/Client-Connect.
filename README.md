@@ -11,7 +11,7 @@ Docker Compose starts PostgreSQL and the Django API:
 docker compose up --build
 ```
 
-The API is available at `http://localhost:8000`. Health: `/health/`.
+The app is at `http://localhost:8000` (web screens in `backend/core/web/`, API under `/api/`). Health: `/health/`.
 
 To run tests without Docker, install `requirements.txt`, then from `backend/` run:
 
@@ -33,6 +33,3 @@ Create a Railway PostgreSQL service, link it to the API service, and set a stron
 `SECRET_KEY` and an `ALLOWED_HOSTS` value for the deployed domain. The application
 reads Railway's `PGDATABASE`, `PGUSER`, `PGPASSWORD`, `PGHOST`, and `PGPORT`
 variables. Deployment applies migrations before starting the API.
-
-The Railway account is not linked from this workspace yet. The Railway CLI must be
-installed and authenticated before a project can be linked or deployed.

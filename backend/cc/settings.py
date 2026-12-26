@@ -13,6 +13,8 @@ ALLOWED_HOSTS = os.getenv(
     "ALLOWED_HOSTS",
     ",".join(filter(None, ["localhost", "127.0.0.1", os.getenv("RAILWAY_PUBLIC_DOMAIN")])),
 ).split(",")
+if os.getenv("RAILWAY_ENVIRONMENT"):
+    ALLOWED_HOSTS.append("healthcheck.railway.app")  # Host header of Railway's deploy health check
 INSTALLED_APPS = ["django.contrib.auth", "django.contrib.contenttypes",
                   "rest_framework", "rest_framework.authtoken", "core"]
 MIDDLEWARE = ["django.middleware.security.SecurityMiddleware",

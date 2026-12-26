@@ -31,8 +31,19 @@ def model_serializer(model_, fields_):
 
 ServiceS = model_serializer(Service, ["name", "price", "minutes", "active"])
 ClientS = model_serializer(Client, ["name", "phone", "notes"])
-AppointmentS = model_serializer(Appointment,
-    ["business", "client", "service", "staff", "start", "end", "price", "status"])
+
+class AppointmentS(s.ModelSerializer):
+    business_name = s.CharField(source="business.name", read_only=True)
+    client_name = s.CharField(source="client.name", read_only=True)
+    service_name = s.CharField(source="service.name", read_only=True)
+    staff_name = s.CharField(source="staff.user.username", read_only=True)
+
+    class Meta:
+        model = Appointment
+        fields = ["id", "business", "client", "service", "staff", "start", "end", "price", "status",
+                  "business_name", "client_name", "service_name", "staff_name"]
+
+RELATED = ["business", "client", "service", "staff__user"]
 
 class Booking(s.Serializer):
     service = s.IntegerField()
@@ -90,6 +101,12 @@ def staff(request, bid):
     return Response({"staff": ms.id}, 201)
 
 @api_view(["GET"])
+def me(request):
+    ms = Membership.objects.filter(user=request.user).select_related("business").order_by("id")
+    return Response({"username": request.user.username, "memberships": [
+        {"business": m.business_id, "name": m.business.name, "role": m.role} for m in ms]})
+
+@api_view(["GET"])
 def businesses(request):
     return Response(list(Business.objects.values("id", "name", "category")))
 
@@ -131,14 +148,14 @@ def appointments(request, bid):
         d = valid(Booking, request.data).validated_data
         client = get_object_or_404(Client, pk=d.get("client"), business_id=bid)
         return book(request.user, bid, d, client)
-    qs = Appointment.objects.filter(business_id=bid).order_by("start")
+    qs = Appointment.objects.filter(business_id=bid).select_related(*RELATED).order_by("start")
     if ms.role == "staff":
         qs = qs.filter(staff=ms)
     return Response(AppointmentS(qs, many=True).data)
 
 @api_view(["GET"])
 def mine(request):
-    qs = Appointment.objects.filter(client__user=request.user).order_by("start")
+    qs = Appointment.objects.filter(client__user=request.user).select_related(*RELATED).order_by("start")
     return Response(AppointmentS(qs, many=True).data)
 
 NEXT = {"pending": {"confirmed", "rejected", "cancelled"}, "confirmed": {"completed", "cancelled"}}
