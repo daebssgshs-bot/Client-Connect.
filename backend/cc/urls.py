@@ -3,6 +3,7 @@ from rest_framework.authtoken.views import obtain_auth_token
 from core import api
 b = "api/businesses/<int:bid>/"
 urlpatterns = [
+    path("health/", api.health),
     path("api/register", api.register), path("api/login", obtain_auth_token),
     path("api/businesses", api.businesses), path(b + "catalogue", api.catalogue),
     path(b + "book", api.client_book), path(b + "services", api.services),

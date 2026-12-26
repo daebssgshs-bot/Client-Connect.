@@ -1,7 +1,7 @@
 from datetime import timedelta
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
-from django.db import transaction
+from django.db import connection, transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import serializers as s
@@ -10,6 +10,12 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from .models import *
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def health(request):
+    connection.ensure_connection()
+    return Response({"status": "ok"})
 
 class Register(s.Serializer):
     username = s.CharField(max_length=150)
