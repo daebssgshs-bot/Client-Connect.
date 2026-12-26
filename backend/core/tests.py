@@ -23,6 +23,11 @@ class CoreTests(APITestCase):
         self.client.force_authenticate(user)
         return self.client.post(url, data, format="json")
 
+    def test_health_endpoint_checks_database(self):
+        response = self.client.get("/health/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, {"status": "ok"})
+
     def book(self):
         return self.post(self.client_user, f"/api/businesses/{self.a.id}/book", self.data)
 
